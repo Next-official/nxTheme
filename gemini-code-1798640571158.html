@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>nxThemes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-1: #5a1829;
+  --bg-2: #240c14;
+  --accent: #b83353;
+  --text: #ffffff;
+  --text-dim: rgba(255, 255, 255, 0.65);
+  --glass: rgba(255, 255, 255, 0.11);
+  --glass-border: rgba(255, 255, 255, 0.18);
+  --radius: 16px;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: 'Fredoka', system-ui, -apple-system, sans-serif;
+  color: var(--text);
+  background: radial-gradient(circle at 20% 15%, var(--bg-1), var(--bg-2) 72%);
+}
+
+.launcher {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 18px 18px 22px;
+  gap: 14px;
+}
+
+.top-widget {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 8px 6px 4px 2px;
+}
+
+.clock {
+  font-size: clamp(44px, 12vw, 68px);
+  font-weight: 600;
+  line-height: 0.95;
+  letter-spacing: -1.5px;
+}
+
+.date-weather {
+  text-align: right;
+  font-size: 14px;
+  color: var(--text-dim);
+  line-height: 1.35;
+}
+
+.search-pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 14px;
+  background: var(--glass);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--glass-border);
+}
+
+.search-pill input {
+  flex: 1;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 15px;
+}
+
+.search-pill input::placeholder {
+  color: var(--text-dim);
+}
+
+.workspace {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+.app-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 6px 34px 90px 2px;
+  scrollbar-width: none;
+  scroll-behavior: smooth;
+}
+
+.app-list::-webkit-scrollbar {
+  display: none;
+}
+
+.section-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin: 14px 0 6px 6px;
+}
+
+.app-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 9px 10px;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: transform 0.16s ease, background 0.16s ease;
+}
+
+.app-row:active {
+  transform: scale(0.97);
+  background: var(--glass);
+}
+
+.app-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 18px;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  flex-shrink: 0;
+}
+
+.app-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.app-name {
+  font-size: 17px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.app-sub {
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.fav-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+
+.alpha-bar {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 6px 3px;
+  z-index: 5;
+  touch-action: none;
+}
+
+.alpha-letter {
+  width: 20px;
+  height: 16px;
+  display: grid;
+  place-items: center;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-dim);
+  border-radius: 4px;
+  transition: transform 0.12s ease, color 0.12s ease, background 0.12s ease;
+}
+
+.alpha-letter.active {
+  color: #fff;
+  background: var(--accent);
+  transform: scale(1.35) translateX(-6px);
+}
+
+.dock {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 20px;
+  background: var(--glass);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid var(--glass-border);
+  z-index: 10;
+}
+
+.dock-btn {
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+  border: 0;
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.52);
+  backdrop-filter: blur(10px);
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 30;
+}
+
+.sheet-backdrop.open {
+  display: flex;
+}
+
+.sheet {
+  width: min(540px, 100%);
+  max-height: 82vh;
+  overflow-y: auto;
+  border-radius: 24px 24px 0 0;
+  background: #2b1018;
+  border: 1px solid var(--glass-border);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.sheet-title {
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.theme-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.swatch {
+  height: 64px;
+  border-radius: 4px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: flex-end;
+  padding: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.swatch.active {
+  border-color: #fff;
+}
+
+.form-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.form-row input, .form-row select {
+  height: 42px;
+  border-radius: 12px;
+  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  font-family: inherit;
+  padding: 0 12px;
+}
+
+.btn {
+  height: 42px;
+  border-radius: 12px;
+  border: 0;
+  background: var(--accent);
+  color: #fff;
+  font-family: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn.secondary {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.toast {
+  position: fixed;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-80px);
+  padding: 10px 16px;
+  border-radius: 14px;
+  background: rgba(20, 8, 12, 0.9);
+  border: 1px solid var(--glass-border);
+  font-size: 14px;
+  transition: transform 0.24s ease;
+  z-index: 50;
+}
+
+.toast.show {
+  transform: translateX(-50%) translateY(0);
+}
+</style>
+</head>
+<body>
+<div class="launcher">
+  <div class="top-widget">
+    <div class="clock" id="clock">00:00</div>
+    <div class="date-weather">
+      <div id="dateText">Mer 30 Dic</div>
+      <div id="weatherText">nxThemes · 9°</div>
+    </div>
+  </div>
+
+  <div class="search-pill">
+    <span style="opacity:.7">⌕</span>
+    <input id="searchInput" type="search" placeholder="Cerca app in nxThemes..." autocomplete="off">
+  </div>
+
+  <div class="workspace">
+    <div class="app-list" id="appList"></div>
+    <div class="alpha-bar" id="alphaBar"></div>
+  </div>
+</div>
+
+<div class="dock">
+  <button class="dock-btn" id="openThemes" title="Temi">nx</button>
+  <button class="dock-btn" id="openAdd" title="Aggiungi">+</button>
+  <button class="dock-btn" id="resetFilter" title="Tutto">A-Z</button>
+</div>
+
+<div class="sheet-backdrop" id="sheetBackdrop">
+  <div class="sheet" id="sheetContent"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = 'nxthemes_state_v1';
+const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ#'.split('');
+
+const THEMES = [
+  { id: 'burgundy', name: 'Borgogna', bg1: '#5a1829', bg2: '#240c14', accent: '#b83353' },
+  { id: 'obsidian', name: 'Ossidiana', bg1: '#232733', bg2: '#0d0f14', accent: '#6b7cff' },
+  { id: 'forest', name: 'Bosco', bg1: '#1b4332', bg2: '#0b1913', accent: '#40916c' }
+];
+
+const DEFAULT_APPS = [
+  { id: '1', name: 'NextHub', sub: 'Portale web', url: 'https://sites.google.com', color: '#8f243e', fav: true },
+  { id: '2', name: 'tUday', sub: 'Diario pixel', url: '', color: '#c85a32', fav: true },
+  { id: '3', name: 'BookScan', sub: 'Libreria', url: '', color: '#3b6e8c', fav: true },
+  { id: '4', name: 'Archivio', sub: 'Documenti', url: '', color: '#5c4d7d', fav: false },
+  { id: '5', name: 'Fotocamera', sub: 'Scatti AR', url: '', color: '#2d6a4f', fav: false },
+  { id: '6', name: 'Impostazioni', sub: 'Sistema', url: '', color: '#495057', fav: false },
+  { id: '7', name: 'Note', sub: 'Appunti rapidi', url: '', color: '#9c6644', fav: false },
+  { id: '8', name: 'Orologio', sub: 'Sveglie', url: '', color: '#6d597a', fav: false }
+];
+
+let state = loadState();
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return { themeId: 'burgundy', apps: DEFAULT_APPS };
+    const parsed = JSON.parse(raw);
+    return {
+      themeId: parsed.themeId || 'burgundy',
+      apps: Array.isArray(parsed.apps) && parsed.apps.length ? parsed.apps : DEFAULT_APPS
+    };
+  } catch {
+    return { themeId: 'burgundy', apps: DEFAULT_APPS };
+  }
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function applyTheme() {
+  const t = THEMES.find(x => x.id === state.themeId) || THEMES[0];
+  document.documentElement.style.setProperty('--bg-1', t.bg1);
+  document.documentElement.style.setProperty('--bg-2', t.bg2);
+  document.documentElement.style.setProperty('--accent', t.accent);
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => el.classList.remove('show'), 1800);
+}
+
+function updateClock() {
+  const now = new Date();
+  const hh = String(now.getHours()).padStart(2, '0');
+  const mm = String(now.getMinutes()).padStart(2, '0');
+  document.getElementById('clock').textContent = `${hh}:${mm}`;
+  const days = ['Dom', 'Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab'];
+  const months = ['Gen', 'Feb', 'Mar', 'Apr', 'Mag', 'Giu', 'Lug', 'Ago', 'Set', 'Ott', 'Nov', 'Dic'];
+  document.getElementById('dateText').textContent = `${days[now.getDay()]} ${now.getDate()} ${months[now.getMonth()]}`;
+}
+
+function renderApps(filter = '') {
+  const list = document.getElementById('appList');
+  const q = filter.trim().toLowerCase();
+  const apps = [...state.apps].sort((a, b) => a.name.localeCompare(b.name, 'it'));
+  const favs = apps.filter(a => a.fav && (!q || a.name.toLowerCase().includes(q)));
+  const filtered = q ? apps.filter(a => a.name.toLowerCase().includes(q) || (a.sub || '').toLowerCase().includes(q)) : apps;
+
+  let html = '';
+  if (favs.length && !q) {
+    html += `<div class="section-label">Preferiti</div>`;
+    html += favs.map(rowHtml).join('');
+  }
+
+  let currentLetter = '';
+  for (const app of filtered) {
+    const first = app.name[0]?.toUpperCase() || '#';
+    const letter = /[A-Z]/.test(first) ? first : '#';
+    if (letter !== currentLetter) {
+      currentLetter = letter;
+      html += `<div class="section-label" data-letter="${letter}">${letter}</div>`;
+    }
+    html += rowHtml(app);
+  }
+
+  list.innerHTML = html || `<div class="section-label">Nessuna app trovata</div>`;
+
+  list.querySelectorAll('.app-row').forEach(row => {
+    const id = row.dataset.id;
+    row.addEventListener('click', () => launchApp(id));
+    let timer;
+    row.addEventListener('pointerdown', () => {
+      timer = setTimeout(() => openEditSheet(id), 520);
+    });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev =>
+      row.addEventListener(ev, () => clearTimeout(timer))
+    );
+  });
+}
+
+function rowHtml(app) {
+  const initial = (app.name[0] || '?').toUpperCase();
+  return `
+    <div class="app-row" data-id="${app.id}">
+      <div class="app-icon" style="background:${app.color || '#8f243e'}">${initial}</div>
+      <div class="app-meta">
+        <div class="app-name">${escapeHtml(app.name)}</div>
+        <div class="app-sub">${escapeHtml(app.sub || 'App')}</div>
+      </div>
+      ${app.fav ? '<div class="fav-dot"></div>' : ''}
+    </div>
+  `;
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+}
+
+function launchApp(id) {
+  const app = state.apps.find(a => a.id === id);
+  if (!app) return;
+  if (app.url) {
+    window.open(app.url, '_blank', 'noopener,noreferrer');
+  } else {
+    showToast(`Avvio ${app.name}`);
+  }
+}
+
+function buildAlphaBar() {
+  const bar = document.getElementById('alphaBar');
+  bar.innerHTML = ALPHABET.map(l => `<div class="alpha-letter" data-l="${l}">${l}</div>`).join('');
+
+  const jumpTo = (clientY) => {
+    const items = [...bar.querySelectorAll('.alpha-letter')];
+    let target = null;
+    for (const el of items) {
+      const r = el.getBoundingClientRect();
+      if (clientY >= r.top && clientY <= r.bottom) target = el;
+      el.classList.remove('active');
+    }
+    if (!target) return;
+    target.classList.add('active');
+    const letter = target.dataset.l;
+    const heading = document.querySelector(`#appList .section-label[data-letter="${letter}"]`);
+    if (heading) heading.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  let dragging = false;
+  bar.addEventListener('pointerdown', e => {
+    dragging = true;
+    bar.setPointerCapture(e.pointerId);
+    jumpTo(e.clientY);
+  });
+  bar.addEventListener('pointermove', e => {
+    if (dragging) jumpTo(e.clientY);
+  });
+  bar.addEventListener('pointerup', () => {
+    dragging = false;
+    bar.querySelectorAll('.alpha-letter').forEach(el => el.classList.remove('active'));
+  });
+}
+
+function openSheet(html) {
+  const backdrop = document.getElementById('sheetBackdrop');
+  document.getElementById('sheetContent').innerHTML = html;
+  backdrop.classList.add('open');
+}
+
+function closeSheet() {
+  document.getElementById('sheetBackdrop').classList.remove('open');
+}
+
+function openThemesSheet() {
+  const swatches = THEMES.map(t => `
+    <div class="swatch ${t.id === state.themeId ? 'active' : ''}" style="background:linear-gradient(135deg, ${t.bg1}, ${t.bg2})" data-id="${t.id}">
+      ${t.name}
+    </div>
+  `).join('');
+  openSheet(`
+    <div class="sheet-title">Temi nxThemes</div>
+    <div class="theme-grid">${swatches}</div>
+    <button class="btn secondary" id="closeSheetBtn">Chiudi</button>
+  `);
+  document.querySelectorAll('.swatch').forEach(el => {
+    el.addEventListener('click', () => {
+      state.themeId = el.dataset.id;
+      saveState();
+      applyTheme();
+      openThemesSheet();
+    });
+  });
+  document.getElementById('closeSheetBtn').addEventListener('click', closeSheet);
+}
+
+function openAddSheet() {
+  openSheet(`
+    <div class="sheet-title">Aggiungi app a nxThemes</div>
+    <div class="form-row">
+      <input id="appNameInput" placeholder="Nome app">
+      <input id="appSubInput" placeholder="Sottotitolo o categoria">
+      <input id="appUrlInput" placeholder="URL opzionale (es. https://...)">
+      <select id="appFavSelect">
+        <option value="1">Nei preferiti</option>
+        <option value="0">Solo in lista A-Z</option>
+      </select>
+    </div>
+    <button class="btn" id="saveAppBtn">Salva</button>
+    <button class="btn secondary" id="closeSheetBtn">Annulla</button>
+  `);
+  document.getElementById('saveAppBtn').addEventListener('click', () => {
+    const name = document.getElementById('appNameInput').value.trim();
+    if (!name) return;
+    const palette = ['#8f243e', '#3b6e8c', '#2d6a4f', '#6d597a', '#c85a32'];
+    state.apps.push({
+      id: String(Date.now()),
+      name,
+      sub: document.getElementById('appSubInput').value.trim() || 'App',
+      url: document.getElementById('appUrlInput').value.trim(),
+      color: palette[state.apps.length % palette.length],
+      fav: document.getElementById('appFavSelect').value === '1'
+    });
+    saveState();
+    renderApps(document.getElementById('searchInput').value);
+    closeSheet();
+    showToast(`${name} aggiunta`);
+  });
+  document.getElementById('closeSheetBtn').addEventListener('click', closeSheet);
+}
+
+function openEditSheet(id) {
+  const app = state.apps.find(a => a.id === id);
+  if (!app) return;
+  openSheet(`
+    <div class="sheet-title">${escapeHtml(app.name)}</div>
+    <button class="btn" id="toggleFavBtn">${app.fav ? 'Rimuovi dai preferiti' : 'Aggiungi ai preferiti'}</button>
+    <button class="btn secondary" id="deleteAppBtn">Elimina app</button>
+    <button class="btn secondary" id="closeSheetBtn">Chiudi</button>
+  `);
+  document.getElementById('toggleFavBtn').addEventListener('click', () => {
+    app.fav = !app.fav;
+    saveState();
+    renderApps(document.getElementById('searchInput').value);
+    closeSheet();
+  });
+  document.getElementById('deleteAppBtn').addEventListener('click', () => {
+    state.apps = state.apps.filter(a => a.id !== id);
+    saveState();
+    renderApps(document.getElementById('searchInput').value);
+    closeSheet();
+  });
+  document.getElementById('closeSheetBtn').addEventListener('click', closeSheet);
+}
+
+document.getElementById('searchInput').addEventListener('input', e => renderApps(e.target.value));
+document.getElementById('openThemes').addEventListener('click', openThemesSheet);
+document.getElementById('openAdd').addEventListener('click', openAddSheet);
+document.getElementById('resetFilter').addEventListener('click', () => {
+  document.getElementById('searchInput').value = '';
+  renderApps('');
+  document.getElementById('appList').scrollTo({ top: 0, behavior: 'smooth' });
+});
+document.getElementById('sheetBackdrop').addEventListener('click', e => {
+  if (e.target.id === 'sheetBackdrop') closeSheet();
+});
+
+applyTheme();
+buildAlphaBar();
+renderApps();
+updateClock();
+setInterval(updateClock, 1000);
+</script>
+</body>
+</html>
